@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 8004893565890893542}
   - component: {fileID: 3996959688167359954}
   - component: {fileID: 956763765003233147}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Clone
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -186,7 +186,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1056657981318217220}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: GroundCheck
   m_TagString: Untagged
   m_Icon: {fileID: 0}

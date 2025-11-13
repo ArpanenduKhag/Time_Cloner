@@ -5,10 +5,15 @@ public class PlayerController : MonoBehaviour
     public float speed = 5f;
     public float jumpForce = 10f;
 
-    private Rigidbody2D rb;
-    private bool jumpRequested = false;
-    public Transform groundCheck;
+    public Transform groundCheckLeft;
+    public Transform groundCheckRight;
     public LayerMask groundLayer;
+
+    private Rigidbody2D rb;
+    private float moveInput;
+    private bool jumpRequested;
+
+    private float groundRadius = 0.12f;
 
     void Start()
     {
@@ -17,8 +22,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        float x = Input.GetAxisRaw("Horizontal");
-        rb.linearVelocity = new Vector2(x * speed, rb.linearVelocity.y);   // ✔ FIXED
+        moveInput = Input.GetAxisRaw("Horizontal");
 
         if (Input.GetKeyDown(KeyCode.Space))
             jumpRequested = true;
@@ -26,9 +30,11 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        rb.linearVelocity = new Vector2(moveInput * speed, rb.linearVelocity.y);
+
         if (jumpRequested && IsGrounded())
         {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);   // ✔ FIXED
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
         }
 
         jumpRequested = false;
@@ -36,6 +42,9 @@ public class PlayerController : MonoBehaviour
 
     bool IsGrounded()
     {
-        return Physics2D.Raycast(groundCheck.position, Vector2.down, 0.2f, groundLayer);
+        bool groundedLeft = Physics2D.OverlapCircle(groundCheckLeft.position, groundRadius, groundLayer);
+        bool groundedRight = Physics2D.OverlapCircle(groundCheckRight.position, groundRadius, groundLayer);
+
+        return groundedLeft || groundedRight;
     }
 }
