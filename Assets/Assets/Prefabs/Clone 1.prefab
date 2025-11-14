@@ -223,7 +223,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 5
-  jumpForce: 10
+  jumpForce: 12
   groundCheckLeft: {fileID: 4776595380608988610}
   groundCheckRight: {fileID: 2122911195979786357}
   groundLayer:
