@@ -12,6 +12,8 @@ public class CloneManager : MonoBehaviour
     public static int cloneCount = 0;
     public static List<List<GhostFrame>> recordings = new List<List<GhostFrame>>();
     public static List<GameObject> clones = new List<GameObject>();
+    public static List<Vector3> cloneStartPositions = new List<Vector3>();
+
 
     void Start()
     {
@@ -19,30 +21,32 @@ public class CloneManager : MonoBehaviour
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
+
     void Update()
-    {        
+    {
+        // 💥 MOBILE FULL RESET
+        if (MobileInput.Instance != null && MobileInput.Instance.resetRequested)
+        {
+            MobileInput.Instance.resetRequested = false;
+            FullReset(); // SAME AS PC RESET
+        }
+    
+        // 💻 PC FULL RESET
+        if (Input.GetKeyDown(KeyCode.R))
+            FullReset();
+    
+        // CLONE CREATION
         if (MobileInput.Instance != null && MobileInput.Instance.cloneRequested)
         {
             MobileInput.Instance.cloneRequested = false;
             TryCreateClone();
         }
-
-
-        // C = Time-loop clone
+    
         if (Input.GetKeyDown(KeyCode.C))
-        {
             TryCreateClone();
-        }
-
-        // R = Full game reset (destroy everything)
-        if (Input.GetKeyDown(KeyCode.R))
-        {
-            FullReset();
-        }
-        
     }
 
-    // HARD RESET: Destroy all clones & recordings
+
     public void FullReset()
     {
         for (int i = 0; i < clones.Count; i++)
@@ -53,12 +57,13 @@ public class CloneManager : MonoBehaviour
 
         clones.Clear();
         recordings.Clear();
+        cloneStartPositions.Clear();
         cloneCount = 0;
 
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    // C key logic: create clone + loop reset
+
     void TryCreateClone()
     {
         if (cloneCount >= maxClones)
@@ -76,16 +81,19 @@ public class CloneManager : MonoBehaviour
         List<GhostFrame> newRec = new List<GhostFrame>(recorder.frames);
         recordings.Add(newRec);
 
-        SpawnClone(newRec);
+        cloneStartPositions.Add(recorder.startPosition);
+
+        SpawnClone(newRec, recorder.startPosition);
 
         cloneCount++;
 
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    void SpawnClone(List<GhostFrame> frames)
+
+    void SpawnClone(List<GhostFrame> frames, Vector3 startPos)
     {
-        GameObject clone = Instantiate(clonePrefab, frames[0].position, Quaternion.identity);
+        GameObject clone = Instantiate(clonePrefab, startPos, Quaternion.identity);
 
         CloneController cc = clone.GetComponent<CloneController>();
         cc.playbackFrames = frames;
@@ -95,7 +103,7 @@ public class CloneManager : MonoBehaviour
         clones.Add(clone);
     }
 
-    // After scene reload, restore clones & restart recording
+
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         recorder = FindAnyObjectByType<MovementRecorder>();
@@ -104,12 +112,11 @@ public class CloneManager : MonoBehaviour
         for (int i = 0; i < clones.Count; i++)
         {
             GameObject clone = clones[i];
-            List<GhostFrame> path = recordings[i];
-
-            clone.transform.position = path[0].position;
+            clone.transform.position = cloneStartPositions[i];
 
             CloneController cc = clone.GetComponent<CloneController>();
-            cc.playbackFrames = path;
+            cc.FindPlayerAgain();
+            cc.playbackFrames = recordings[i];
             cc.ResetPlayback();
         }
     }

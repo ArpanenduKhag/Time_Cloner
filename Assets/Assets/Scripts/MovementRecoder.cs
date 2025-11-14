@@ -4,37 +4,29 @@ using System.Collections.Generic;
 public class MovementRecorder : MonoBehaviour
 {
     public List<GhostFrame> frames = new List<GhostFrame>();
-    private bool isRecording = false;
+    public Vector3 startPosition;
 
-    void Start()
+    private CharacterMotor motor;
+
+    void Awake()
     {
-        StartRecording();
+        motor = GetComponent<CharacterMotor>();
     }
 
     public void StartRecording()
     {
         frames.Clear();
-        isRecording = true;
+        startPosition = transform.position;
     }
 
-    public List<GhostFrame> StopAndReturn()
+    void FixedUpdate()
     {
-        isRecording = false;
-
-        List<GhostFrame> copy = new List<GhostFrame>(frames);
-        frames.Clear();
-
-        return copy;
-    }
-
-    void Update()
-    {
-        if (isRecording)
+        // Record physics-frame-perfect inputs
+        frames.Add(new GhostFrame
         {
-            frames.Add(new GhostFrame
-            {
-                position = transform.position
-            });
-        }
+            horizontal = motor.inputHorizontal,
+            jumpPressed = motor.inputJumpPressed,
+            jumpHeld = motor.inputJumpHeld
+        });
     }
 }

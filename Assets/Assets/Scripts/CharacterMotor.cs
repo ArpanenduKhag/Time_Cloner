@@ -20,6 +20,11 @@ public class CharacterMotor : MonoBehaviour
     [HideInInspector] public bool inputJumpPressed;
     [HideInInspector] public bool inputJumpHeld;
 
+    // Crush detection
+    public bool touchingWallLeft;
+    public bool touchingWallRight;
+    public bool touchingObject;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -30,14 +35,41 @@ public class CharacterMotor : MonoBehaviour
 
     void FixedUpdate()
     {
+        UpdateCrushChecks();
+
         // Horizontal movement
         rb.linearVelocity = new Vector2(inputHorizontal * speed, rb.linearVelocity.y);
 
         // Jump action
         if (inputJumpPressed && IsGrounded())
         {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+           rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
         }
+
+    }
+
+    // --------------------------
+    // WALL + OBJECT CHECKS
+    // --------------------------
+    void UpdateCrushChecks()
+    {
+        // Wall touching detection
+        touchingWallLeft = Physics2D.OverlapCircle(groundCheckLeft.position, groundRadius, groundLayer);
+        touchingWallRight = Physics2D.OverlapCircle(groundCheckRight.position, groundRadius, groundLayer);
+
+        // Object touching detection
+        touchingObject = 
+            Physics2D.OverlapCircle(groundCheckLeft.position, groundRadius, objectLayer) ||
+            Physics2D.OverlapCircle(groundCheckRight.position, groundRadius, objectLayer);
+    }
+
+    // --------------------------
+    // CRUSH DANGER: Wall + Box
+    // --------------------------
+    public bool InCrushDanger()
+    {
+        bool touchingWall = touchingWallLeft || touchingWallRight;
+        return touchingWall && touchingObject;
     }
 
     public bool IsGrounded()
