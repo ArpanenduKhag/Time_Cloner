@@ -20,7 +20,14 @@ public class CloneManager : MonoBehaviour
     }
 
     void Update()
-    {
+    {        
+        if (MobileInput.Instance != null && MobileInput.Instance.cloneRequested)
+        {
+            MobileInput.Instance.cloneRequested = false;
+            TryCreateClone();
+        }
+
+
         // C = Time-loop clone
         if (Input.GetKeyDown(KeyCode.C))
         {
@@ -32,9 +39,10 @@ public class CloneManager : MonoBehaviour
         {
             FullReset();
         }
+        
     }
 
-    // 🔴 HARD RESET: Destroy all clones & recordings
+    // HARD RESET: Destroy all clones & recordings
     public void FullReset()
     {
         for (int i = 0; i < clones.Count; i++)
@@ -50,7 +58,7 @@ public class CloneManager : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    // 🔵 C key logic: create clone + loop reset
+    // C key logic: create clone + loop reset
     void TryCreateClone()
     {
         if (cloneCount >= maxClones)

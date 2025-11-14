@@ -22,10 +22,23 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        moveInput = Input.GetAxisRaw("Horizontal");
+        // 🎮 PC Keyboard input
+        float keyboardInput = Input.GetAxisRaw("Horizontal");
+        bool kbJump = Input.GetKeyDown(KeyCode.Space);
 
-        if (Input.GetKeyDown(KeyCode.Space))
+        // 📱 Mobile input from UI
+        float mobileHorizontal = MobileInput.Instance != null ? MobileInput.Instance.horizontal : 0f;
+        bool mobileJump = MobileInput.Instance != null && MobileInput.Instance.jumpRequested;
+
+        // Combine both (mobile overrides keyboard)
+        moveInput = Mathf.Abs(mobileHorizontal) > 0 ? mobileHorizontal : keyboardInput;
+
+        if (kbJump || mobileJump)
             jumpRequested = true;
+
+        // Consume jump from mobile input
+        if (MobileInput.Instance != null)
+            MobileInput.Instance.jumpRequested = false;
     }
 
     void FixedUpdate()
